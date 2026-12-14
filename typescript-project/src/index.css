@@ -1,0 +1,30 @@
+:root {
+  --text: #4b4456;
+  --text-h: #14121a;
+  --bg: #f7f6f2;
+  --border: #dcd9e2;
+  --accent: #2f6fed;
+  --accent-bg: rgba(47, 111, 237, 0.12);
+  --accent-border: rgba(47, 111, 237, 0.45);
+  --social-bg: #fff;
+  --sans: system-ui, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, Consolas, monospace;
+
+  font: 16px/145% var(--sans);
+  color: var(--text);
+  background: var(--bg);
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+h1,
+h2 {
+  font-family: var(--sans);
+}

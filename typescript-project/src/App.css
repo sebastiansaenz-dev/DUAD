@@ -1,0 +1,112 @@
+.app {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 3rem;
+}
+
+.eyebrow {
+  margin: 0 0 0.25rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  color: var(--accent);
+}
+
+header h1 {
+  margin: 0 0 1.5rem;
+  color: var(--text-h);
+}
+
+.layout {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 800px) {
+  .layout {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}
+
+.column {
+  display: grid;
+  gap: 1rem;
+}
+
+.panel {
+  margin: 0;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--social-bg);
+}
+
+.panel h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.05rem;
+  color: var(--text-h);
+}
+
+.profile-card p {
+  margin: 0.35rem 0;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 0.75rem;
+  font-size: 0.9rem;
+}
+
+input,
+select,
+button {
+  font: inherit;
+}
+
+input,
+select {
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text-h);
+}
+
+button {
+  padding: 0.5rem 0.85rem;
+  border: 1px solid var(--accent-border);
+  border-radius: 8px;
+  background: var(--accent-bg);
+  color: var(--text-h);
+  cursor: pointer;
+}
+
+.exercise-list,
+.summary-list {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.exercise-list li + li {
+  margin-top: 0.75rem;
+}
+
+.exercise-meta,
+.muted,
+.total {
+  font-family: var(--mono);
+  font-size: 0.9rem;
+}
+
+.muted {
+  color: var(--text);
+}
+
+.total {
+  margin: 1rem 0 0;
+  font-weight: 700;
+  color: var(--text-h);
+}
