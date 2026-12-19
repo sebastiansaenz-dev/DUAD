@@ -1,0 +1,102 @@
+.page {
+  width: min(46rem, calc(100% - 2.5rem));
+  margin: 2rem auto 4rem;
+  text-align: left;
+}
+
+.header {
+  margin-bottom: 1.75rem;
+}
+
+.title {
+  margin: 0;
+  font-size: 2rem;
+}
+
+.sectionTitle {
+  margin: 0 0 0.5rem;
+  font-size: 1.15rem;
+}
+
+.rule {
+  height: 1px;
+  margin: 0.65rem 0 1rem;
+  background: rgba(255, 214, 10, 0.22);
+}
+
+.profile {
+  margin: 0 0 2rem;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.profile div {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr;
+  gap: 0.5rem;
+}
+
+.profile dt {
+  margin: 0;
+  color: rgba(255, 214, 10, 0.6);
+  font-size: 0.9rem;
+}
+
+.profile dd {
+  margin: 0;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 7.5rem 5.5rem 1fr auto;
+  gap: 0.65rem;
+  align-items: baseline;
+  font-size: 0.95rem;
+}
+
+.name {
+  font-weight: 700;
+  color: var(--text-h);
+}
+
+.pace {
+  color: rgba(255, 214, 10, 0.75);
+}
+
+.cal,
+.total {
+  font-variant-numeric: tabular-nums;
+}
+
+.total {
+  margin: 0 0 2rem;
+  text-align: right;
+}
+
+.empty {
+  margin: 0 0 2rem;
+  color: rgba(255, 214, 10, 0.6);
+}
+
+.page a {
+  color: var(--gold);
+}
+
+@media (max-width: 36rem) {
+  .row {
+    grid-template-columns: 1fr auto;
+    gap: 0.2rem 0.75rem;
+  }
+
+  .pace {
+    grid-column: 1 / -1;
+  }
+}
