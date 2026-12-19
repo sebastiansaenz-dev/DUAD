@@ -1,0 +1,195 @@
+import { useState, type ChangeEvent, type SubmitEvent } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { useExercise } from "../../context/ExerciseContext";
+import { useRoutine } from "../../context/RoutineContext";
+import type { DayOfWeek, Exercise, Routine } from "../../types/training";
+import { DAYS_OF_WEEK } from "../../types/training";
+import {
+  calculateAverageCaloriesPerTrainedDay,
+  calculateCalories,
+  formatMinutesToHours,
+} from "../../utils/utils";
+import styles from "./styles/Routines.module.css";
+
+const Routines = () => {
+  const { exercises } = useExercise();
+  const { routines, addRoutine } = useRoutine();
+  const averageCaloriesPerTrainedDay: number =
+    calculateAverageCaloriesPerTrainedDay(routines);
+  const [showForm, setShowForm] = useState<boolean>(false);
+  const [day, setDay] = useState<DayOfWeek>("Monday");
+  const [selectedIndexes, setSelectedIndexes] = useState<number[]>([]);
+  const [error, setError] = useState<string | null>(null);
+
+  const resetForm = (): void => {
+    setDay("Monday");
+    setSelectedIndexes([]);
+    setError(null);
+  };
+
+  const toggleExercise = (index: number): void => {
+    setSelectedIndexes((current: number[]) => {
+      if (current.includes(index)) {
+        return current.filter((item: number) => item !== index);
+      }
+      return [...current, index];
+    });
+  };
+
+  const handleSubmit = (event: SubmitEvent<HTMLFormElement>): void => {
+    event.preventDefault();
+    setError(null);
+
+    const selectedExercises: Exercise[] = selectedIndexes
+      .map((index: number) => exercises[index])
+      .filter((exercise: Exercise | undefined): exercise is Exercise => {
+        return exercise !== undefined;
+      })
+      .map((exercise: Exercise) => ({ ...exercise }));
+
+    if (selectedExercises.length === 0) {
+      setError("Choose at least one exercise from the catalog.");
+      return;
+    }
+
+    const totalCalories: number = selectedExercises.reduce(
+      (total: number, exercise: Exercise) => {
+        return (
+          total +
+          calculateCalories(exercise.duration, exercise.calorieBurnRate)
+        );
+      },
+      0,
+    );
+
+    const nextRoutine: Routine = {
+      day,
+      exercises: selectedExercises,
+      totalCalories,
+    };
+
+    addRoutine(nextRoutine);
+    resetForm();
+    setShowForm(false);
+  };
+
+  return (
+    <div className={styles.page}>
+      <header className={styles.header}>
+        <h1 className={styles.title}>Routines</h1>
+        <button
+          className={styles.button}
+          type="button"
+          onClick={() => {
+            setShowForm((open: boolean) => !open);
+            setError(null);
+          }}
+        >
+          {showForm ? "Cancel" : "New Routine"}
+        </button>
+      </header>
+      <div>
+        <p>Average calories per day trained: cal</p>
+      </div>
+
+      <AnimatePresence>
+        {showForm ? (
+          <motion.div
+            key="new-routine-form"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            style={{ overflow: "hidden" }}
+          >
+            <form className={styles.form} onSubmit={handleSubmit}>
+              <label className={styles.field}>
+                Day
+                <select
+                  value={day}
+                  onChange={(event: ChangeEvent<HTMLSelectElement>) =>
+                    setDay(event.target.value as DayOfWeek)
+                  }
+                >
+                  {DAYS_OF_WEEK.map((weekday: DayOfWeek) => (
+                    <option key={weekday} value={weekday}>
+                      {weekday}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <fieldset className={styles.catalog}>
+                <legend>Exercises</legend>
+                {exercises.length === 0 ? (
+                  <p className={styles.empty}>
+                    Add exercises in the Exercises tab first.
+                  </p>
+                ) : (
+                  exercises.map((exercise: Exercise, index: number) => (
+                    <label key={`${exercise.name}-${index}`} className={styles.check}>
+                      <input
+                        type="checkbox"
+                        checked={selectedIndexes.includes(index)}
+                        onChange={() => toggleExercise(index)}
+                      />
+                      {exercise.name}
+                    </label>
+                  ))
+                )}
+              </fieldset>
+
+              {error ? <p className={styles.error}>{error}</p> : null}
+              <button className={styles.button} type="submit">
+                Save
+              </button>
+            </form>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
+
+      {routines.length === 0 ? (
+        <p className={styles.empty}>No routines yet.</p>
+      ) : (
+        <>
+        <p className={styles.summary}>
+          Average calories per trained day:{" "}
+          <strong>{Math.round(averageCaloriesPerTrainedDay)} cal</strong>
+        </p>
+        <ul className={styles.grid}>
+          {routines.map((routine: Routine, index: number) => {
+            const totalMinutes: number = routine.exercises.reduce(
+              (total: number, exercise: Exercise) => total + exercise.duration,
+              0,
+            );
+            const names: string = routine.exercises
+              .map((exercise: Exercise) => exercise.name)
+              .join(", ");
+
+            return (
+              <motion.li
+                key={`${routine.day}-${index}`}
+                className={styles.card}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.22, delay: Math.min(index, 8) * 0.03 }}
+              >
+                <div className={styles.cardBody}>
+                  <h2 className={styles.cardTitle}>{routine.day}</h2>
+                  <p className={styles.cardMeta}>{names}</p>
+                  <p className={styles.cardCal}>
+                    {formatMinutesToHours(totalMinutes)} ·{" "}
+                    {Math.round(routine.totalCalories)} cal
+                  </p>
+                </div>
+              </motion.li>
+            );
+          })}
+        </ul>
+        </>
+      )}
+    </div>
+  );
+};
+
+export default Routines;
