@@ -33,5 +33,6 @@ export type Routine = {
 }
 
 export type WeeklyRoutine = {
+    name: string;
     routines: Routine[];
 }
