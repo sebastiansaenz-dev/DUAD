@@ -102,7 +102,6 @@ const Routines = () => {
       </header>
       {error && !showForm ? <p className={styles.error}>{error}</p> : null}
 
-
       <AnimatePresence>
         {showForm ? (
           <motion.div

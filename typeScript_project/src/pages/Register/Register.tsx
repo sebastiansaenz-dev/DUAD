@@ -63,7 +63,7 @@ const Register = () => {
             type="text"
             {...register("name", {
               required: "Name is required",
-              validate: (value) =>
+              validate: (value: string) =>
                 value.trim() !== "" || "Name is required",
             })}
           />
@@ -84,7 +84,7 @@ const Register = () => {
               required: "Age is required",
               valueAsNumber: true,
               min: { value: 1, message: "Enter a valid age" },
-              validate: (value) =>
+              validate: (value: number) =>
                 Number.isInteger(value) || "Enter a valid age",
             })}
           />
@@ -104,7 +104,7 @@ const Register = () => {
               aria-haspopup="listbox"
               aria-expanded={levelOpen}
               aria-labelledby="level-label"
-              onClick={() => setLevelOpen((open) => !open)}
+              onClick={() => setLevelOpen((open: boolean) => !open)}
             >
               {selectedLevel}
               <svg
@@ -123,7 +123,7 @@ const Register = () => {
             </button>
             {levelOpen ? (
               <ul className={styles.selectMenu} role="listbox" aria-labelledby="level-label">
-                {LEVELS.map((option) => (
+                {LEVELS.map((option: UserLevel) => (
                   <li key={option}>
                     <button
                       type="button"

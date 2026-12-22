@@ -28,8 +28,8 @@ const Navbar = () => {
                 <Link className={styles["logo-link"]} to="/">FitTracker</Link>
             </div>
             <div className={styles["nav-links-container"]}>
-                {navItems.map((item) => (
-                    <NavLink key={item.to} className={({ isActive }) =>
+                {navItems.map((item: { to: string, label: string }) => (
+                    <NavLink key={item.to} className={({ isActive }: { isActive: boolean }) =>
                         isActive ? `${styles["nav-link"]} ${styles["nav-link-active"]}` : styles["nav-link"]
                     } to={item.to}>{item.label}</NavLink>
                 ))}
