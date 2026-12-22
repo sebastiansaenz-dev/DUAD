@@ -1,7 +1,7 @@
 import { useState, type ChangeEvent, type SubmitEvent } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useExercise } from "../../context/ExerciseContext";
-import { useRoutine } from "../../context/RoutineContext";
+import { useUser } from "../../context/UserContext";
 import type { DayOfWeek, Exercise, Routine } from "../../types/training";
 import { DAYS_OF_WEEK } from "../../types/training";
 import {
@@ -13,7 +13,8 @@ import styles from "./styles/Routines.module.css";
 
 const Routines = () => {
   const { exercises } = useExercise();
-  const { routines, addRoutine } = useRoutine();
+  const { user, addRoutine } = useUser();
+  const routines: Routine[] = user?.weeklyRoutine.routines ?? [];
   const averageCaloriesPerTrainedDay: number =
     calculateAverageCaloriesPerTrainedDay(routines);
   const [showForm, setShowForm] = useState<boolean>(false);
@@ -39,6 +40,11 @@ const Routines = () => {
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>): void => {
     event.preventDefault();
     setError(null);
+
+    if (!user) {
+      setError("Register a profile before adding routines.");
+      return;
+    }
 
     const selectedExercises: Exercise[] = selectedIndexes
       .map((index: number) => exercises[index])
@@ -81,6 +87,12 @@ const Routines = () => {
           className={styles.button}
           type="button"
           onClick={() => {
+            if (!user) {
+              setShowForm(false);
+              setError("Register a profile before adding routines.");
+              return;
+            }
+
             setShowForm((open: boolean) => !open);
             setError(null);
           }}
@@ -88,9 +100,8 @@ const Routines = () => {
           {showForm ? "Cancel" : "New Routine"}
         </button>
       </header>
-      <div>
-        <p>Average calories per day trained: cal</p>
-      </div>
+      {error && !showForm ? <p className={styles.error}>{error}</p> : null}
+
 
       <AnimatePresence>
         {showForm ? (

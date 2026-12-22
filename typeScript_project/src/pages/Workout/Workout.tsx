@@ -1,8 +1,7 @@
 import { Link } from "react-router-dom";
 import { useExercise } from "../../context/ExerciseContext";
-import { useRoutine } from "../../context/RoutineContext";
 import { useUser } from "../../context/UserContext";
-import type { Exercise } from "../../types/training";
+import type { Exercise, Routine } from "../../types/training";
 import {
   calculateAverageCaloriesPerTrainedDay,
   calculateCalories,
@@ -14,7 +13,7 @@ import styles from "./styles/Workout.module.css";
 const Workout = () => {
   const { user } = useUser();
   const { exercises } = useExercise();
-  const { routines } = useRoutine();
+  const routines: Routine[] = user?.weeklyRoutine.routines ?? [];
   const averageCaloriesPerTrainedDay: number =
     calculateAverageCaloriesPerTrainedDay(routines);
 
