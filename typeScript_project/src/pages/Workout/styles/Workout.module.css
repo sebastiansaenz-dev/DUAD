@@ -81,6 +81,14 @@
   text-align: right;
 }
 
+.shareList {
+  list-style: none;
+  margin: 0.35rem 0 1rem;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+
 .empty {
   margin: 0 0 2rem;
   color: rgba(255, 214, 10, 0.6);

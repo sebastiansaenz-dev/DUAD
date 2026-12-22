@@ -63,6 +63,13 @@ const Workout = () => {
       ? 0
       : Number(((mostCaloriesValue / totalCalories) * 100).toFixed(0));
 
+  const percentOfTotal = (calories: number): number => {
+    if (totalCalories === 0) {
+      return 0;
+    }
+    return Number(((calories / totalCalories) * 100).toFixed(0));
+  };
+
   return (
     <div className={styles.page}>
       <header className={styles.header}>
@@ -122,7 +129,9 @@ const Workout = () => {
                   <span className={styles.pace}>
                     {pace !== null ? `Ritmo: ${pace.toFixed(2)} min/km` : ""}
                   </span>
-                  <span className={styles.cal}>{Math.round(calories)} cal</span>
+                  <span className={styles.cal}>
+                    {Math.round(calories)} cal ({percentOfTotal(calories)}%)
+                  </span>
                 </li>
               );
             })}
@@ -150,9 +159,29 @@ const Workout = () => {
           <p>
             Most calories:{" "}
             <strong>
-              {`${mostCaloriesExercise.name} (${Math.round(mostCaloriesValue)} cal, ${mostCaloriesPercent}% del total)`}
+              {`${mostCaloriesExercise.name} (${Math.round(mostCaloriesValue)} cal, ${mostCaloriesPercent}% of total)`}
             </strong>
           </p>
+        ) : null}
+        {exercises.length > 0 ? (
+          <>
+            <p>Calories share of total:</p>
+            <ul className={styles.shareList}>
+              {exercises.map((exercise: Exercise, index: number) => {
+                const calories: number = calculateCalories(
+                  exercise.duration,
+                  exercise.calorieBurnRate,
+                );
+
+                return (
+                  <li key={`${exercise.name}-share-${index}`}>
+                    {exercise.name}:{" "}
+                    <strong>{percentOfTotal(calories)}%</strong>
+                  </li>
+                );
+              })}
+            </ul>
+          </>
         ) : null}
         <p>
           Average calories per trained day:{" "}
