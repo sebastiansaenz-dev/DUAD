@@ -3,7 +3,7 @@ import type { DayOfWeek, Routine } from "../types/training";
 
 export const formatMinutesToHours = (totalMinutes: number): string => {
     if (!Number.isFinite(totalMinutes) || totalMinutes <= 0) {
-        return "0 min"
+        return "0min"
     }
 
     const hours = Math.floor(totalMinutes / 60)
@@ -11,14 +11,14 @@ export const formatMinutesToHours = (totalMinutes: number): string => {
     const minutes = absMinutes % 60
 
     if (hours > 0 && minutes === 0) {
-        return `${hours} h`
+        return `${hours}h`
     }
 
     if (hours > 0) {
-        return `${hours} h ${minutes} min`
+        return `${hours}h ${minutes}min`
     }
 
-    return `${minutes} min`
+    return `${minutes}min`
 
 }
 
