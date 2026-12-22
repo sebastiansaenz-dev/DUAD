@@ -4,8 +4,10 @@ import { useExercise } from "../../context/ExerciseContext";
 import type { Exercise } from "../../types/training";
 import styles from "./styles/Exercises.module.css";
 import { formatMinutesToHours } from "../../utils/utils";
+import { useUser } from "../../context/UserContext";
 
 const Exercises = () => {
+  const { user } = useUser()
   const { exercises, addExercise, removeExercise } = useExercise();
   const [showForm, setShowForm] = useState<boolean>(false);
   const [name, setName] = useState<string>("");
@@ -69,6 +71,13 @@ const Exercises = () => {
           className={styles.button}
           type="button"
           onClick={() => {
+
+            if (!user) {
+              setShowForm(false);
+              setError("Register a profile before adding exercises.");
+              return;
+            }
+
             setShowForm((open: boolean) => !open);
             setError(null);
           }}
@@ -145,7 +154,13 @@ const Exercises = () => {
         ) : null}
       </AnimatePresence>
 
-      <ul className={styles.grid}>
+      {error ? <p className={styles.error}>{error}</p> : null}
+
+      {exercises.length === 0 ? (
+        <p className={styles.empty}>No exercises yet.</p>
+      ) : (
+        <>
+        <ul className={styles.grid}>
         {exercises.map((exercise: Exercise, index: number) => (
           <motion.li
             key={`${exercise.name}-${index}`}
@@ -182,7 +197,7 @@ const Exercises = () => {
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   aria-hidden="true"
-                >
+                  >
                   <path d="M3 6h18" />
                   <path d="M8 6V4h8v2" />
                   <path d="M19 6l-1 14H6L5 6" />
@@ -194,6 +209,8 @@ const Exercises = () => {
           </motion.li>
         ))}
       </ul>
+        </>
+      )}
     </div>
   );
 };
