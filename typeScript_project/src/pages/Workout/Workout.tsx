@@ -6,7 +6,9 @@ import {
   calculateAverageCaloriesPerTrainedDay,
   calculateCalories,
   calculatePace,
+  findDayWithMostCalories,
   formatMinutesToHours,
+  type DayCalories,
 } from "../../utils/utils";
 import styles from "./styles/Workout.module.css";
 
@@ -16,6 +18,8 @@ const Workout = () => {
   const routines: Routine[] = user?.weeklyRoutine.routines ?? [];
   const averageCaloriesPerTrainedDay: number =
     calculateAverageCaloriesPerTrainedDay(routines);
+  const dayWithMostCalories: DayCalories | null =
+    findDayWithMostCalories(routines);
 
   const totalCalories: number = exercises.reduce(
     (total: number, exercise: Exercise) => {
@@ -189,6 +193,14 @@ const Workout = () => {
             {routines.length === 0
               ? "—"
               : `${Math.round(averageCaloriesPerTrainedDay)} cal`}
+          </strong>
+        </p>
+        <p>
+          Highest calorie day:{" "}
+          <strong>
+            {dayWithMostCalories
+              ? `${dayWithMostCalories.day} (${Math.round(dayWithMostCalories.calories)} cal)`
+              : "—"}
           </strong>
         </p>
         {routines.length === 0 ? (

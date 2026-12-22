@@ -1,5 +1,10 @@
-
 import type { DayOfWeek, Routine } from "../types/training";
+import { DAYS_OF_WEEK } from "../types/training";
+
+export type DayCalories = {
+    day: DayOfWeek;
+    calories: number;
+};
 
 export const formatMinutesToHours = (totalMinutes: number): string => {
     if (!Number.isFinite(totalMinutes) || totalMinutes <= 0) {
@@ -51,4 +56,30 @@ export const calculateAverageCaloriesPerTrainedDay = (
     )
 
     return totalCalories / trainedDays.size
+}
+
+export const findDayWithMostCalories = (
+    routines: Routine[],
+): DayCalories | null => {
+    const caloriesByDay: Partial<Record<DayOfWeek, number>> = {}
+
+    routines.forEach((routine: Routine) => {
+        const current: number = caloriesByDay[routine.day] ?? 0
+        caloriesByDay[routine.day] = current + routine.totalCalories
+    })
+
+    let topDay: DayCalories | null = null
+
+    DAYS_OF_WEEK.forEach((day: DayOfWeek) => {
+        const calories: number | undefined = caloriesByDay[day]
+        if (calories === undefined) {
+            return
+        }
+
+        if (!topDay || calories > topDay.calories) {
+            topDay = { day, calories }
+        }
+    })
+
+    return topDay
 }

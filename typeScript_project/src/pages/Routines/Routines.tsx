@@ -7,7 +7,9 @@ import { DAYS_OF_WEEK } from "../../types/training";
 import {
   calculateAverageCaloriesPerTrainedDay,
   calculateCalories,
+  findDayWithMostCalories,
   formatMinutesToHours,
+  type DayCalories,
 } from "../../utils/utils";
 import styles from "./styles/Routines.module.css";
 
@@ -17,6 +19,8 @@ const Routines = () => {
   const routines: Routine[] = user?.weeklyRoutine.routines ?? [];
   const averageCaloriesPerTrainedDay: number =
     calculateAverageCaloriesPerTrainedDay(routines);
+  const dayWithMostCalories: DayCalories | null =
+    findDayWithMostCalories(routines);
   const [showForm, setShowForm] = useState<boolean>(false);
   const [day, setDay] = useState<DayOfWeek>("Monday");
   const [selectedIndexes, setSelectedIndexes] = useState<number[]>([]);
@@ -164,6 +168,14 @@ const Routines = () => {
         <p className={styles.summary}>
           Average calories per trained day:{" "}
           <strong>{Math.round(averageCaloriesPerTrainedDay)} cal</strong>
+        </p>
+        <p className={styles.summary}>
+          Highest calorie day:{" "}
+          <strong>
+            {dayWithMostCalories
+              ? `${dayWithMostCalories.day} (${Math.round(dayWithMostCalories.calories)} cal)`
+              : "—"}
+          </strong>
         </p>
         <ul className={styles.grid}>
           {routines.map((routine: Routine, index: number) => {
