@@ -1,36 +1,42 @@
+import { type ChangeEvent } from "react";
 import { Link } from "react-router-dom";
-import { useExercise } from "../../context/ExerciseContext";
 import { useUser } from "../../context/UserContext";
-import type { Exercise, Routine } from "../../types/training";
+import type { DayOfWeek, Exercise, Routine, WeeklyRoutine } from "../../types/training";
 import {
   calculateAverageCaloriesPerTrainedDay,
   calculateCalories,
   calculatePace,
   findDayWithMostCalories,
   formatMinutesToHours,
-  calculateTotalCaloriesPerWeek,
+  getExercisesForDay,
+  getTodayDayOfWeek,
   type DayCalories,
 } from "../../utils/utils";
 import styles from "./styles/Workout.module.css";
 
 const Workout = () => {
-  const { user } = useUser();
-  const { exercises } = useExercise();
-  const routines: Routine[] = user?.weeklyRoutine.routines ?? [];
+  const { user, selectWeeklyRoutine } = useUser();
+  const weeklyRoutines: WeeklyRoutine[] = user?.weeklyRoutines ?? [];
+  const selectedWeek: WeeklyRoutine | null =
+    user?.assignedWeeklyIndex === null || user?.assignedWeeklyIndex === undefined
+      ? null
+      : (user.weeklyRoutines[user.assignedWeeklyIndex] ?? null);
+  const weekRoutines: Routine[] = selectedWeek?.routines ?? [];
+  const today: DayOfWeek = getTodayDayOfWeek();
+  const todayExercises: Exercise[] = getExercisesForDay(weekRoutines, today);
   const averageCaloriesPerTrainedDay: number =
-    calculateAverageCaloriesPerTrainedDay(routines);
+    calculateAverageCaloriesPerTrainedDay(weekRoutines);
   const dayWithMostCalories: DayCalories | null =
-    findDayWithMostCalories(routines);
-  const totalCaloriesPerWeek: number = calculateTotalCaloriesPerWeek(routines)
+    findDayWithMostCalories(weekRoutines);
 
-  const totalCalories: number = exercises.reduce(
+  const totalCalories: number = todayExercises.reduce(
     (total: number, exercise: Exercise) => {
       return total + calculateCalories(exercise.duration, exercise.calorieBurnRate);
     },
     0,
   );
 
-  const longest: Exercise | undefined = exercises.reduce(
+  const longest: Exercise | undefined = todayExercises.reduce(
     (current: Exercise | undefined, exercise: Exercise) => {
       if (!current || exercise.duration > current.duration) {
         return exercise;
@@ -40,7 +46,7 @@ const Workout = () => {
     undefined,
   );
 
-  const mostCaloriesExercise: Exercise | undefined = exercises.reduce(
+  const mostCaloriesExercise: Exercise | undefined = todayExercises.reduce(
     (current: Exercise | undefined, exercise: Exercise) => {
       if (!current) {
         return exercise;
@@ -76,6 +82,10 @@ const Workout = () => {
     return Number(((calories / totalCalories) * 100).toFixed(0));
   };
 
+  const handleSelectWeek = (event: ChangeEvent<HTMLSelectElement>): void => {
+    selectWeeklyRoutine(Number(event.target.value));
+  };
+
   return (
     <div className={styles.page}>
       <header className={styles.header}>
@@ -109,16 +119,51 @@ const Workout = () => {
       </section>
 
       <section>
-        <h2 className={styles.sectionTitle}>Registered Exercises</h2>
+        <h2 className={styles.sectionTitle}>Weekly routine</h2>
         <div className={styles.rule} />
-        {exercises.length === 0 ? (
+        {user && weeklyRoutines.length > 0 ? (
+          <label className={styles.field}>
+            Choose a weekly routine
+            <select
+              value={
+                user.assignedWeeklyIndex === null
+                  ? ""
+                  : String(user.assignedWeeklyIndex)
+              }
+              onChange={handleSelectWeek}
+            >
+              <option value="" disabled>
+                Select a weekly routine
+              </option>
+              {weeklyRoutines.map((week: WeeklyRoutine, index: number) => (
+                <option key={`${week.name}-${index}`} value={String(index)}>
+                  {week.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : (
           <p className={styles.empty}>
-            No registered exercises. Add them in{" "}
-            <Link to="/exercises">Exercises</Link>.
+            No weekly routines yet. Create one in{" "}
+            <Link to="/routines">Routines</Link>.
+          </p>
+        )}
+      </section>
+
+      <section>
+        <h2 className={styles.sectionTitle}>Today · {today}</h2>
+        <div className={styles.rule} />
+        {!selectedWeek ? (
+          <p className={styles.empty}>
+            Choose a weekly routine to see today&apos;s exercises.
+          </p>
+        ) : todayExercises.length === 0 ? (
+          <p className={styles.empty}>
+            Rest day. This weekly routine has no exercises for {today}.
           </p>
         ) : (
           <ul className={styles.list}>
-            {exercises.map((exercise: Exercise, index: number) => {
+            {todayExercises.map((exercise: Exercise, index: number) => {
               const calories: number = calculateCalories(
                 exercise.duration,
                 exercise.calorieBurnRate,
@@ -169,11 +214,11 @@ const Workout = () => {
             </strong>
           </p>
         ) : null}
-        {exercises.length > 0 ? (
+        {todayExercises.length > 0 ? (
           <>
             <p>Calories share of total:</p>
             <ul className={styles.shareList}>
-              {exercises.map((exercise: Exercise, index: number) => {
+              {todayExercises.map((exercise: Exercise, index: number) => {
                 const calories: number = calculateCalories(
                   exercise.duration,
                   exercise.calorieBurnRate,
@@ -190,15 +235,9 @@ const Workout = () => {
           </>
         ) : null}
         <p>
-          Total calories per week:{" "}
-          <strong>
-            {totalCaloriesPerWeek} cal
-          </strong>
-        </p>
-        <p>
           Average calories per trained day:{" "}
           <strong>
-            {routines.length === 0
+            {weekRoutines.length === 0
               ? "—"
               : `${Math.round(averageCaloriesPerTrainedDay)} cal`}
           </strong>
@@ -211,9 +250,9 @@ const Workout = () => {
               : "—"}
           </strong>
         </p>
-        {routines.length === 0 ? (
+        {weekRoutines.length === 0 ? (
           <p className={styles.empty}>
-            Rest days are skipped. Add routines in{" "}
+            Rest days are skipped. Add days in{" "}
             <Link to="/routines">Routines</Link>.
           </p>
         ) : null}

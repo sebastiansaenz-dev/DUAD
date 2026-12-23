@@ -67,6 +67,14 @@ const Profile = () => {
             <dt>Level</dt>
             <dd>{user.level}</dd>
           </div>
+          <div className={styles.row}>
+            <dt>Weekly routine</dt>
+            <dd>
+              {user.weeklyRoutine.name !== ""
+                ? user.weeklyRoutine.name
+                : "None assigned"}
+            </dd>
+          </div>
         </dl>
       </section>
       )}

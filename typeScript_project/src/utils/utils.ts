@@ -1,5 +1,15 @@
-import type { DayOfWeek, Routine } from "../types/training";
+import type { DayOfWeek, Exercise, Routine } from "../types/training";
 import { DAYS_OF_WEEK } from "../types/training";
+
+const JS_WEEKDAYS: readonly DayOfWeek[] = [
+    "Sunday",
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+];
 
 export type DayCalories = {
     day: DayOfWeek;
@@ -92,4 +102,20 @@ export const calculateTotalCaloriesPerWeek = (routines: Routine[]) => {
 
     const totalCalories = routines.reduce((total: number, routine: Routine) => total + routine.totalCalories, 0)
     return totalCalories
+}
+
+export const getTodayDayOfWeek = (): DayOfWeek => {
+    const jsDay: number = new Date().getDay()
+    return JS_WEEKDAYS[jsDay] ?? "Monday"
+}
+
+export const getExercisesForDay = (
+    routines: Routine[],
+    day: DayOfWeek,
+): Exercise[] => {
+    return routines
+        .filter((routine: Routine) => routine.day === day)
+        .flatMap((routine: Routine) =>
+            routine.exercises.map((exercise: Exercise) => ({ ...exercise })),
+        )
 }

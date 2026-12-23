@@ -7,6 +7,7 @@ import Home from "./pages/Home/Home.tsx";
 import Profile from "./pages/Profile/Profile.tsx";
 import Register from "./pages/Register/Register.tsx";
 import Routines from "./pages/Routines/Routines.tsx";
+import WeeklyRoutineDetail from "./pages/Routines/WeeklyRoutineDetail.tsx";
 import Workout from "./pages/Workout/Workout.tsx";
 
 const App = () => {
@@ -24,6 +25,7 @@ const App = () => {
             <Route path="/workout" element={<Workout />} />
             <Route path="/exercises" element={<Exercises />} />
             <Route path="/routines" element={<Routines />} />
+            <Route path="/routines/:weekIndex" element={<WeeklyRoutineDetail />} />
           </Route>
         </Routes>
       </AnimatePresence>

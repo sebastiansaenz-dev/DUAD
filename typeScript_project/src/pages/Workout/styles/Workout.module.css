@@ -46,6 +46,43 @@
   margin: 0;
 }
 
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin: 0 0 2rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(255, 214, 10, 0.55);
+}
+
+.field select {
+  padding: 0.55rem 0 0.45rem;
+  border: none;
+  border-bottom: 1px solid rgba(255, 214, 10, 0.3);
+  border-radius: 0;
+  background: transparent;
+  color: var(--gold);
+  font-family: inherit;
+  font-size: 1.1rem;
+  font-weight: 500;
+  line-height: 1.4;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.field select option {
+  background: var(--ink-black);
+  color: var(--gold);
+}
+
+.field select:focus {
+  outline: none;
+  border-bottom-color: var(--gold);
+}
+
 .list {
   list-style: none;
   margin: 0;

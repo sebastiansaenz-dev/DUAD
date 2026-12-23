@@ -1,44 +1,22 @@
-import { useState, type ChangeEvent, type SubmitEvent } from "react";
+import { useState, type ChangeEvent, type MouseEvent, type SubmitEvent } from "react";
+import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "motion/react";
-import { useExercise } from "../../context/ExerciseContext";
 import { useUser } from "../../context/UserContext";
-import type { DayOfWeek, Exercise, Routine } from "../../types/training";
-import { DAYS_OF_WEEK } from "../../types/training";
-import {
-  calculateAverageCaloriesPerTrainedDay,
-  calculateCalories,
-  findDayWithMostCalories,
-  formatMinutesToHours,
-  type DayCalories,
-} from "../../utils/utils";
+import type { WeeklyRoutine } from "../../types/training";
+import { calculateTotalCaloriesPerWeek } from "../../utils/utils";
 import styles from "./styles/Routines.module.css";
 
 const Routines = () => {
-  const { exercises } = useExercise();
-  const { user, addRoutine } = useUser();
-  const routines: Routine[] = user?.weeklyRoutine.routines ?? [];
-  const averageCaloriesPerTrainedDay: number =
-    calculateAverageCaloriesPerTrainedDay(routines);
-  const dayWithMostCalories: DayCalories | null =
-    findDayWithMostCalories(routines);
+  const { user, addWeeklyRoutine, selectWeeklyRoutine, removeWeeklyRoutine } =
+    useUser();
+  const weeklyRoutines: WeeklyRoutine[] = user?.weeklyRoutines ?? [];
   const [showForm, setShowForm] = useState<boolean>(false);
-  const [day, setDay] = useState<DayOfWeek>("Monday");
-  const [selectedIndexes, setSelectedIndexes] = useState<number[]>([]);
+  const [name, setName] = useState<string>("");
   const [error, setError] = useState<string | null>(null);
 
   const resetForm = (): void => {
-    setDay("Monday");
-    setSelectedIndexes([]);
+    setName("");
     setError(null);
-  };
-
-  const toggleExercise = (index: number): void => {
-    setSelectedIndexes((current: number[]) => {
-      if (current.includes(index)) {
-        return current.filter((item: number) => item !== index);
-      }
-      return [...current, index];
-    });
   };
 
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>): void => {
@@ -46,39 +24,17 @@ const Routines = () => {
     setError(null);
 
     if (!user) {
-      setError("Register a profile before adding routines.");
+      setError("Register a profile before adding weekly routines.");
       return;
     }
 
-    const selectedExercises: Exercise[] = selectedIndexes
-      .map((index: number) => exercises[index])
-      .filter((exercise: Exercise | undefined): exercise is Exercise => {
-        return exercise !== undefined;
-      })
-      .map((exercise: Exercise) => ({ ...exercise }));
-
-    if (selectedExercises.length === 0) {
-      setError("Choose at least one exercise from the catalog.");
+    const trimmedName: string = name.trim();
+    if (trimmedName === "") {
+      setError("Give your weekly routine a name.");
       return;
     }
 
-    const totalCalories: number = selectedExercises.reduce(
-      (total: number, exercise: Exercise) => {
-        return (
-          total +
-          calculateCalories(exercise.duration, exercise.calorieBurnRate)
-        );
-      },
-      0,
-    );
-
-    const nextRoutine: Routine = {
-      day,
-      exercises: selectedExercises,
-      totalCalories,
-    };
-
-    addRoutine(nextRoutine);
+    addWeeklyRoutine(trimmedName);
     resetForm();
     setShowForm(false);
   };
@@ -86,14 +42,14 @@ const Routines = () => {
   return (
     <div className={styles.page}>
       <header className={styles.header}>
-        <h1 className={styles.title}>Routines</h1>
+        <h1 className={styles.title}>Weekly routines</h1>
         <button
           className={styles.button}
           type="button"
           onClick={() => {
             if (!user) {
               setShowForm(false);
-              setError("Register a profile before adding routines.");
+              setError("Register a profile before adding weekly routines.");
               return;
             }
 
@@ -101,14 +57,14 @@ const Routines = () => {
             setError(null);
           }}
         >
-          {showForm ? "Cancel" : "New Routine"}
+          {showForm ? "Cancel" : "New weekly routine"}
         </button>
       </header>
       {error && !showForm ? <p className={styles.error}>{error}</p> : null}
       <AnimatePresence>
         {showForm ? (
           <motion.div
-            key="new-routine-form"
+            key="new-weekly-routine-form"
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
@@ -117,41 +73,15 @@ const Routines = () => {
           >
             <form className={styles.form} onSubmit={handleSubmit}>
               <label className={styles.field}>
-                Day
-                <select
-                  value={day}
-                  onChange={(event: ChangeEvent<HTMLSelectElement>) =>
-                    setDay(event.target.value as DayOfWeek)
+                Name
+                <input
+                  type="text"
+                  value={name}
+                  onChange={(event: ChangeEvent<HTMLInputElement>) =>
+                    setName(event.target.value)
                   }
-                >
-                  {DAYS_OF_WEEK.map((weekday: DayOfWeek) => (
-                    <option key={weekday} value={weekday}>
-                      {weekday}
-                    </option>
-                  ))}
-                </select>
+                />
               </label>
-
-              <fieldset className={styles.catalog}>
-                <legend>Exercises</legend>
-                {exercises.length === 0 ? (
-                  <p className={styles.empty}>
-                    Add exercises in the Exercises tab first.
-                  </p>
-                ) : (
-                  exercises.map((exercise: Exercise, index: number) => (
-                    <label key={`${exercise.name}-${index}`} className={styles.check}>
-                      <input
-                        type="checkbox"
-                        checked={selectedIndexes.includes(index)}
-                        onChange={() => toggleExercise(index)}
-                      />
-                      {exercise.name}
-                    </label>
-                  ))
-                )}
-              </fieldset>
-
               {error ? <p className={styles.error}>{error}</p> : null}
               <button className={styles.button} type="submit">
                 Save
@@ -161,53 +91,76 @@ const Routines = () => {
         ) : null}
       </AnimatePresence>
 
-      {routines.length === 0 ? (
-        <p className={styles.empty}>No routines yet.</p>
+      {weeklyRoutines.length === 0 ? (
+        <p className={styles.empty}>No weekly routines yet.</p>
       ) : (
-        <>
-        <p className={styles.summary}>
-          Average calories per trained day:{" "}
-          <strong>{Math.round(averageCaloriesPerTrainedDay)} cal</strong>
-        </p>
-        <p className={styles.summary}>
-          Highest calorie day:{" "}
-          <strong>
-            {dayWithMostCalories
-              ? `${dayWithMostCalories.day} (${Math.round(dayWithMostCalories.calories)} cal)`
-              : "—"}
-          </strong>
-        </p>
         <ul className={styles.grid}>
-          {routines.map((routine: Routine, index: number) => {
-            const totalMinutes: number = routine.exercises.reduce(
-              (total: number, exercise: Exercise) => total + exercise.duration,
-              0,
-            );
-            const names: string = routine.exercises
-              .map((exercise: Exercise) => exercise.name)
-              .join(", ");
+          {weeklyRoutines.map((week: WeeklyRoutine, index: number) => {
+            const isAssigned: boolean = user?.assignedWeeklyIndex === index;
 
             return (
               <motion.li
-                key={`${routine.day}-${index}`}
-                className={styles.card}
+                key={`${week.name}-${index}`}
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.22, delay: Math.min(index, 8) * 0.03 }}
               >
-                <div className={styles.cardBody}>
-                  <h2 className={styles.cardTitle}>{routine.day}</h2>
-                  <p className={styles.cardMeta}>{names}</p>
-                  <p className={styles.cardCal}>
-                    {formatMinutesToHours(totalMinutes)} ·{" "}
-                    {Math.round(routine.totalCalories)} cal
-                  </p>
-                </div>
+                <article className={styles.card}>
+                  <div className={styles.cardBody}>
+                    <Link
+                      className={styles.cardLink}
+                      to={`/routines/${index}`}
+                      onClick={() => selectWeeklyRoutine(index)}
+                    >
+                      <h2 className={styles.cardTitle}>{week.name}</h2>
+                      <p className={styles.cardMeta}>
+                        {week.routines.length === 1
+                          ? "1 day"
+                          : `${week.routines.length} days`}
+                        {isAssigned ? " · Assigned" : ""}
+                      </p>
+                      <p className={styles.cardCal}>
+                        {Math.round(
+                          calculateTotalCaloriesPerWeek(week.routines),
+                        )}{" "}
+                        cal
+                      </p>
+                    </Link>
+                    <button
+                      className={styles.delete}
+                      type="button"
+                      aria-label={`Delete ${week.name}`}
+                      onClick={(event: MouseEvent<HTMLButtonElement>) => {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        removeWeeklyRoutine(index);
+                      }}
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M3 6h18" />
+                        <path d="M8 6V4h8v2" />
+                        <path d="M19 6l-1 14H6L5 6" />
+                        <path d="M10 11v6" />
+                        <path d="M14 11v6" />
+                      </svg>
+                    </button>
+                  </div>
+                </article>
               </motion.li>
             );
           })}
         </ul>
-        </>
       )}
     </div>
   );
