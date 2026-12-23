@@ -8,6 +8,7 @@ import {
   calculatePace,
   findDayWithMostCalories,
   formatMinutesToHours,
+  calculateTotalCaloriesPerWeek,
   type DayCalories,
 } from "../../utils/utils";
 import styles from "./styles/Workout.module.css";
@@ -20,6 +21,7 @@ const Workout = () => {
     calculateAverageCaloriesPerTrainedDay(routines);
   const dayWithMostCalories: DayCalories | null =
     findDayWithMostCalories(routines);
+  const totalCaloriesPerWeek: number = calculateTotalCaloriesPerWeek(routines)
 
   const totalCalories: number = exercises.reduce(
     (total: number, exercise: Exercise) => {
@@ -187,6 +189,12 @@ const Workout = () => {
             </ul>
           </>
         ) : null}
+        <p>
+          Total calories per week:{" "}
+          <strong>
+            {totalCaloriesPerWeek} cal
+          </strong>
+        </p>
         <p>
           Average calories per trained day:{" "}
           <strong>

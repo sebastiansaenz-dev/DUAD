@@ -83,3 +83,13 @@ export const findDayWithMostCalories = (
 
     return topDay
 }
+
+export const calculateTotalCaloriesPerWeek = (routines: Routine[]) => {
+
+    if (routines.length === 0) {
+        return 0
+    }
+
+    const totalCalories = routines.reduce((total: number, routine: Routine) => total + routine.totalCalories, 0)
+    return totalCalories
+}
