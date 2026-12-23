@@ -1,0 +1,153 @@
+.page {
+  width: min(28rem, calc(100% - 2.5rem));
+  margin: 2.5rem auto 4rem;
+  text-align: left;
+}
+
+.title {
+  margin: 0 0 1.5rem;
+  font-size: 2rem;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.75rem;
+  background: var(--prussian-blue);
+  border: 1px solid var(--regal-navy);
+  border-radius: 1rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(255, 214, 10, 0.65);
+}
+
+.field input {
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--regal-navy);
+  border-radius: 0.5rem;
+  background: var(--ink-black);
+  color: var(--gold);
+  font: inherit;
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: 400;
+}
+
+.select {
+  position: relative;
+}
+
+.selectTrigger {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--regal-navy);
+  border-radius: 0.5rem;
+  background: var(--ink-black);
+  color: var(--gold);
+  font: inherit;
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.selectTrigger:hover,
+.selectTrigger[aria-expanded="true"] {
+  border-color: var(--gold);
+}
+
+.selectChevron {
+  flex-shrink: 0;
+  color: var(--school-bus-yellow);
+  transition: transform 0.2s ease;
+}
+
+.selectChevronOpen {
+  transform: rotate(180deg);
+}
+
+.selectMenu {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 0.35rem);
+  right: 0;
+  left: 0;
+  margin: 0;
+  padding: 0.35rem;
+  list-style: none;
+  background: var(--ink-black);
+  border: 1px solid var(--regal-navy);
+  border-radius: 0.65rem;
+  box-shadow: var(--shadow);
+}
+
+.selectMenu li {
+  margin: 0;
+}
+
+.selectOption {
+  display: block;
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  border: none;
+  border-radius: 0.4rem;
+  background: transparent;
+  color: var(--gold);
+  font: inherit;
+  text-align: left;
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.selectOption:hover {
+  background: var(--regal-navy);
+  color: var(--gold);
+}
+
+.selectOptionActive {
+  background: var(--school-bus-yellow);
+  color: var(--ink-black);
+  font-weight: 700;
+}
+
+.selectOptionActive:hover {
+  background: var(--gold);
+  color: var(--ink-black);
+}
+
+.submit {
+  margin-top: 0.5rem;
+  border: none;
+  border-radius: 0.5rem;
+  padding: 0.7rem 1rem;
+  background: var(--school-bus-yellow);
+  color: var(--ink-black);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.submit:hover {
+  background: var(--gold);
+}
+
+.error {
+  margin: 0;
+  color: var(--gold);
+  font-size: 0.9rem;
+  text-transform: none;
+}
